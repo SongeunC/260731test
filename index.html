@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>꿈나무 3학년 1반 학급 홈페이지 - 학습준비물 게시판</title>
+  <meta name="description" content="학급 공지사항, 학습준비물 알림, 학생 및 교사 소통을 위한 스마트 학급 홈페이지입니다.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <!-- Header Navbar -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="brand">
+        <div class="brand-icon">🌱</div>
+        <div class="brand-text">
+          <span class="school-name">꿈나무 초등학교</span>
+          <h1 class="class-title">3학년 1반 학급 홈페이지</h1>
+        </div>
+      </div>
+
+      <nav class="main-nav">
+        <button class="nav-btn active" data-tab="supply-tab">🎒 학습준비물 게시판</button>
+        <button class="nav-btn" data-tab="notice-tab">📢 학급 공지사항</button>
+        <button class="nav-btn" data-tab="schedule-tab">🗓️ 시간표 및 일정</button>
+      </nav>
+
+      <div class="user-action-area" id="user-action-area">
+        <!-- Auth state will be dynamically populated here -->
+        <button class="btn btn-outline" id="open-auth-btn">🔑 로그인 / 회원가입</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="main-container">
+    <!-- Hero Banner -->
+    <section class="hero-banner">
+      <div class="hero-content">
+        <div class="badge-pill" id="system-status-badge">🟢 데모 체험 모드 동작 중 (Firebase 연동 가능)</div>
+        <h2>서로 돕고 함께 성장하는 3학년 1반! ✨</h2>
+        <p>오늘 챙겨야 할 학습준비물과 중요한 학급 공지사항을 확인해 보세요.</p>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-card">
+          <span class="stat-num" id="stat-supply-count">0</span>
+          <span class="stat-label">이번 주 준비물</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-num" id="stat-notice-count">0</span>
+          <span class="stat-label">새 공지사항</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-num" id="stat-prepared-rate">0%</span>
+          <span class="stat-label">학급 준비 완료율</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 1: 학습준비물 게시판 -->
+    <section id="supply-tab" class="tab-content active">
+      <div class="section-header">
+        <div class="section-title">
+          <h2>🎒 학습준비물 알림 게시판</h2>
+          <p>수업에 필요한 준비물을 확인하고 준비를 마친 후 '준비 완료'를 체크해 주세요!</p>
+        </div>
+        <div class="header-actions">
+          <div class="filter-group">
+            <select id="supply-subject-filter" class="form-select">
+              <option value="all">전체 과목 보기</option>
+              <option value="국어">📖 국어</option>
+              <option value="수학">📐 수학</option>
+              <option value="사회">🌍 사회</option>
+              <option value="과학">🔬 과학</option>
+              <option value="미술">🎨 미술</option>
+              <option value="체육">⚽ 체육</option>
+              <option value="음악">🎵 음악</option>
+              <option value="기타">📌 기타</option>
+            </select>
+            <select id="supply-status-filter" class="form-select">
+              <option value="all">전체 상태</option>
+              <option value="pending">미완료 준비물</option>
+              <option value="completed">준비 완료된 준비물</option>
+            </select>
+          </div>
+          <button class="btn btn-primary teacher-only" id="open-new-supply-btn" style="display: none;">
+            ✨ 준비물 등록하기 (교사 전용)
+          </button>
+        </div>
+      </div>
+
+      <!-- Supply Cards Container -->
+      <div id="supply-list-grid" class="supply-grid">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- Tab 2: 학급 공지사항 -->
+    <section id="notice-tab" class="tab-content">
+      <div class="section-header">
+        <div class="section-title">
+          <h2>📢 학급 공지사항</h2>
+          <p>선생님께서 전달하는 중요 안내사항입니다.</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-primary teacher-only" id="open-new-notice-btn" style="display: none;">
+            📝 공지사항 작성 (교사 전용)
+          </button>
+        </div>
+      </div>
+
+      <div id="notice-list-container" class="notice-list">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- Tab 3: 시간표 및 일정 -->
+    <section id="schedule-tab" class="tab-content">
+      <div class="section-header">
+        <div class="section-title">
+          <h2>🗓️ 3학년 1반 주간 시간표</h2>
+          <p>이번 주 교과 수업 일정입니다.</p>
+        </div>
+      </div>
+
+      <div class="timetable-card">
+        <table class="timetable">
+          <thead>
+            <tr>
+              <th>교시 / 요일</th>
+              <th>월요일</th>
+              <th>화요일</th>
+              <th>수요일</th>
+              <th>목요일</th>
+              <th>금요일</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1교시 (09:00~09:40)</td>
+              <td><span class="tag tag-kor">국어</span></td>
+              <td><span class="tag tag-math">수학</span></td>
+              <td><span class="tag tag-kor">국어</span></td>
+              <td><span class="tag tag-soc">사회</span></td>
+              <td><span class="tag tag-sci">과학</span></td>
+            </tr>
+            <tr>
+              <td>2교시 (09:50~10:30)</td>
+              <td><span class="tag tag-math">수학</span></td>
+              <td><span class="tag tag-kor">국어</span></td>
+              <td><span class="tag tag-sci">과학</span></td>
+              <td><span class="tag tag-kor">국어</span></td>
+              <td><span class="tag tag-math">수학</span></td>
+            </tr>
+            <tr>
+              <td>3교시 (10:40~11:20)</td>
+              <td><span class="tag tag-soc">사회</span></td>
+              <td><span class="tag tag-art">미술</span></td>
+              <td><span class="tag tag-pe">체육</span></td>
+              <td><span class="tag tag-mus">음악</span></td>
+              <td><span class="tag tag-soc">사회</span></td>
+            </tr>
+            <tr>
+              <td>4교시 (11:30~12:10)</td>
+              <td><span class="tag tag-sci">과학</span></td>
+              <td><span class="tag tag-art">미술</span></td>
+              <td><span class="tag tag-math">수학</span></td>
+              <td><span class="tag tag-pe">체육</span></td>
+              <td><span class="tag tag-kor">국어</span></td>
+            </tr>
+            <tr>
+              <td colspan="6" class="lunch-row">🍱 점심시간 & 쉬는시간 (12:10 ~ 13:10)</td>
+            </tr>
+            <tr>
+              <td>5교시 (13:10~13:50)</td>
+              <td><span class="tag tag-mus">음악</span></td>
+              <td><span class="tag tag-etc">동아리</span></td>
+              <td><span class="tag tag-kor">국어</span></td>
+              <td><span class="tag tag-etc">창체</span></td>
+              <td><span class="tag tag-etc">학급회의</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <div class="footer-container">
+      <div class="footer-info">
+        <p><strong>🌱 꿈나무 초등학교 3학년 1반 학급 홈페이지</strong></p>
+        <p>파이어베이스(Firebase Auth & Firestore) 및 GitHub 저장소 연동 지원 시스템</p>
+      </div>
+      <div class="footer-links">
+        <button class="btn-text" id="open-config-btn">⚙️ 파이어베이스 설정</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODALS (Using HTML5 <dialog>) ==================== -->
+
+  <!-- Modal 1: Auth Modal (Login / Sign Up) -->
+  <dialog id="auth-modal" class="custom-dialog">
+    <div class="dialog-header">
+      <h3 id="auth-modal-title">🔐 회원가입 및 로그인</h3>
+      <button class="close-btn" data-close-dialog="auth-modal">&times;</button>
+    </div>
+    <div class="dialog-body">
+      <!-- Auth Mode Switcher -->
+      <div class="auth-tabs">
+        <button class="auth-tab-btn active" data-auth-mode="login">로그인</button>
+        <button class="auth-tab-btn" data-auth-mode="signup-student">학생 회원가입</button>
+        <button class="auth-tab-btn" data-auth-mode="signup-teacher">교사 회원가입</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" class="auth-form active">
+        <div class="form-group">
+          <label for="login-email">이메일 주소</label>
+          <input type="email" id="login-email" class="form-control" placeholder="example@school.es.kr" required>
+        </div>
+        <div class="form-group">
+          <label for="login-password">비밀번호</label>
+          <input type="password" id="login-password" class="form-control" placeholder="비밀번호 입력" required>
+        </div>
+        <div class="form-demo-hint">
+          💡 <strong>데모 계정 안내:</strong><br>
+          - 교사 데모: <code>teacher@school.kr</code> (비밀번호: 123456)<br>
+          - 학생 데모: <code>student@school.kr</code> (비밀번호: 123456)
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary full-width">로그인하기</button>
+        </div>
+      </form>
+
+      <!-- Student Sign Up Form -->
+      <form id="signup-student-form" class="auth-form">
+        <div class="form-group">
+          <label for="student-name">학생 이름</label>
+          <input type="text" id="student-name" class="form-control" placeholder="예: 김민준" required>
+        </div>
+        <div class="form-group row-2">
+          <div>
+            <label for="student-grade">학년/반</label>
+            <input type="text" id="student-grade" class="form-control" value="3학년 1반" required readonly>
+          </div>
+          <div>
+            <label for="student-number">출석 번호</label>
+            <input type="number" id="student-number" class="form-control" placeholder="예: 15" min="1" max="50" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="student-email">이메일 주소</label>
+          <input type="email" id="student-email" class="form-control" placeholder="student@school.es.kr" required>
+        </div>
+        <div class="form-group">
+          <label for="student-password">비밀번호 (6자 이상)</label>
+          <input type="password" id="student-password" class="form-control" placeholder="비밀번호" required minlength="6">
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-success full-width">🎒 학생 회원가입완료</button>
+        </div>
+      </form>
+
+      <!-- Teacher Sign Up Form -->
+      <form id="signup-teacher-form" class="auth-form">
+        <div class="form-group">
+          <label for="teacher-name">교사 성함</label>
+          <input type="text" id="teacher-name" class="form-control" placeholder="예: 박선생 교사" required>
+        </div>
+        <div class="form-group">
+          <label for="teacher-code">교사 인증 코드 (기본값: <code>TEACHER2026</code>)</label>
+          <input type="text" id="teacher-code" class="form-control" placeholder="교사 전용 코드 입력" required>
+        </div>
+        <div class="form-group">
+          <label for="teacher-email">교직원 이메일</label>
+          <input type="email" id="teacher-email" class="form-control" placeholder="teacher@school.es.kr" required>
+        </div>
+        <div class="form-group">
+          <label for="teacher-password">비밀번호 (6자 이상)</label>
+          <input type="password" id="teacher-password" class="form-control" placeholder="비밀번호" required minlength="6">
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary full-width">👩‍🏫 교사 회원가입완료</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Modal 2: New Supply Item Modal (Teacher Only) -->
+  <dialog id="new-supply-modal" class="custom-dialog">
+    <div class="dialog-header">
+      <h3>🎒 학습준비물 신규 등록</h3>
+      <button class="close-btn" data-close-dialog="new-supply-modal">&times;</button>
+    </div>
+    <div class="dialog-body">
+      <form id="new-supply-form">
+        <div class="form-group row-2">
+          <div>
+            <label for="supply-subject">과목</label>
+            <select id="supply-subject" class="form-select" required>
+              <option value="국어">📖 국어</option>
+              <option value="수학">📐 수학</option>
+              <option value="사회">🌍 사회</option>
+              <option value="과학">🔬 과학</option>
+              <option value="미술">🎨 미술</option>
+              <option value="체육">⚽ 체육</option>
+              <option value="음악">🎵 음악</option>
+              <option value="기타">📌 기타</option>
+            </select>
+          </div>
+          <div>
+            <label for="supply-date">필요한 날짜</label>
+            <input type="date" id="supply-date" class="form-control" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="supply-title">준비물 제목</label>
+          <input type="text" id="supply-title" class="form-control" placeholder="예: 미술 수업용 수채화 물감 및 붓" required>
+        </div>
+
+        <div class="form-group">
+          <label for="supply-items">준비물 목록 (쉼표로 구분)</label>
+          <input type="text" id="supply-items" class="form-control" placeholder="예: 12색 수채화 물감, 붓 set, 팰리트, 물통" required>
+        </div>
+
+        <div class="form-group">
+          <label for="supply-desc">상세 세부 주의사항</label>
+          <textarea id="supply-desc" class="form-control" rows="3" placeholder="예: 붓은 10호와 14호 붓을 가져오세요. 물통은 접이식 물통이 편리합니다."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="supply-priority">중요도</label>
+          <select id="supply-priority" class="form-select">
+            <option value="urgent">🔴 필수 (반드시 지참)</option>
+            <option value="normal" selected>🟡 일반 (수업 시 사용)</option>
+            <option value="optional">🟢 권장 (선택 사항)</option>
+          </select>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-outline" data-close-dialog="new-supply-modal">취소</button>
+          <button type="submit" class="btn btn-primary">등록하기</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Modal 3: New Notice Modal (Teacher Only) -->
+  <dialog id="new-notice-modal" class="custom-dialog">
+    <div class="dialog-header">
+      <h3>📢 학급 공지사항 작성</h3>
+      <button class="close-btn" data-close-dialog="new-notice-modal">&times;</button>
+    </div>
+    <div class="dialog-body">
+      <form id="new-notice-form">
+        <div class="form-group">
+          <label for="notice-title">공지 제목</label>
+          <input type="text" id="notice-title" class="form-control" placeholder="예: 다음 주 현장체험학습 안내" required>
+        </div>
+        <div class="form-group">
+          <label for="notice-category">분류</label>
+          <select id="notice-category" class="form-select">
+            <option value="중요">🔴 중요 공지</option>
+            <option value="행사">🎉 학급 행사</option>
+            <option value="안내">📋 일반 안내</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="notice-content">내용</label>
+          <textarea id="notice-content" class="form-control" rows="5" placeholder="공지 내용을 상세히 작성하세요." required></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-outline" data-close-dialog="new-notice-modal">취소</button>
+          <button type="submit" class="btn btn-primary">공지 등록</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Modal 4: Firebase Configuration Modal -->
+  <dialog id="firebase-config-modal" class="custom-dialog">
+    <div class="dialog-header">
+      <h3>⚙️ 구글 파이어베이스(Firebase) 설정</h3>
+      <button class="close-btn" data-close-dialog="firebase-config-modal">&times;</button>
+    </div>
+    <div class="dialog-body">
+      <p class="desc-text">
+        기본적으로 <strong>데모(Mock) 데이터베이스</strong>가 작동 중입니다.<br>
+        실제 Google Firebase 콘솔의 웹 프로젝트 설정 값을 입력하면 즉시 Firestore와 연결됩니다.
+      </p>
+      <form id="firebase-config-form">
+        <div class="form-group">
+          <label for="fb-apiKey">apiKey</label>
+          <input type="text" id="fb-apiKey" class="form-control" placeholder="AIzaSy...">
+        </div>
+        <div class="form-group">
+          <label for="fb-authDomain">authDomain</label>
+          <input type="text" id="fb-authDomain" class="form-control" placeholder="my-app.firebaseapp.com">
+        </div>
+        <div class="form-group">
+          <label for="fb-projectId">projectId</label>
+          <input type="text" id="fb-projectId" class="form-control" placeholder="my-app-id">
+        </div>
+        <div class="form-group">
+          <label for="fb-storageBucket">storageBucket</label>
+          <input type="text" id="fb-storageBucket" class="form-control" placeholder="my-app.appspot.com">
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-outline" id="reset-fb-config-btn">데모 모드로 리셋</button>
+          <button type="submit" class="btn btn-primary">저장 및 Firebase 적용</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <script type="module" src="/src/app.js"></script>
+</body>
+</html>
