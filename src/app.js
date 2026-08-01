@@ -30,9 +30,7 @@ import {
 
 import { 
   isFirebaseConfigured, 
-  getFirebaseConfig, 
-  saveFirebaseConfig, 
-  resetFirebaseConfig 
+  getFirebaseConfig 
 } from './firebase-config.js';
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -101,16 +99,14 @@ document.addEventListener('DOMContentLoaded', () => {
 /**
  * Update Status Badge
  */
+/**
+ * Update Status Badge
+ */
 function updateSystemStatusBadge() {
   const badgeEl = document.getElementById('system-status-badge');
   if (badgeEl) {
-    if (isFirebaseConfigured()) {
-      badgeEl.textContent = '🔥 파이어베이스(Firebase Firestore) 실시간 연동 중';
-      badgeEl.style.background = 'rgba(16, 185, 129, 0.3)';
-    } else {
-      badgeEl.textContent = '🟢 스마트 데모 체험 모드 (파이어베이스 설정 가능)';
-      badgeEl.style.background = 'rgba(255, 255, 255, 0.22)';
-    }
+    badgeEl.textContent = '🔥 파이어베이스(Firebase Firestore) 실시간 연동 중';
+    badgeEl.style.background = 'rgba(16, 185, 129, 0.3)';
   }
 }
 
@@ -179,21 +175,6 @@ function setupDialogModals() {
   if (openNoticeBtn) {
     openNoticeBtn.addEventListener('click', () => {
       const modal = document.getElementById('new-notice-modal');
-      if (modal && modal.showModal) modal.showModal();
-    });
-  }
-
-  // Open Config Modal
-  const openConfigBtn = document.getElementById('open-config-btn');
-  if (openConfigBtn) {
-    openConfigBtn.addEventListener('click', () => {
-      const modal = document.getElementById('firebase-config-modal');
-      const config = getFirebaseConfig();
-      document.getElementById('fb-apiKey').value = config.apiKey || '';
-      document.getElementById('fb-authDomain').value = config.authDomain || '';
-      document.getElementById('fb-projectId').value = config.projectId || '';
-      document.getElementById('fb-storageBucket').value = config.storageBucket || '';
-      if (modal && modal.showModal) modal.showModal();
     });
   }
 }

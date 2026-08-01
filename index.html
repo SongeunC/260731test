@@ -383,41 +383,6 @@
     </div>
   </dialog>
 
-  <!-- Modal 4: Firebase Configuration Modal -->
-  <dialog id="firebase-config-modal" class="custom-dialog">
-    <div class="dialog-header">
-      <h3>⚙️ 구글 파이어베이스(Firebase) 설정</h3>
-      <button class="close-btn" data-close-dialog="firebase-config-modal">&times;</button>
-    </div>
-    <div class="dialog-body">
-      <p class="desc-text">
-        기본적으로 <strong>데모(Mock) 데이터베이스</strong>가 작동 중입니다.<br>
-        실제 Google Firebase 콘솔의 웹 프로젝트 설정 값을 입력하면 즉시 Firestore와 연결됩니다.
-      </p>
-      <form id="firebase-config-form">
-        <div class="form-group">
-          <label for="fb-apiKey">apiKey</label>
-          <input type="text" id="fb-apiKey" class="form-control" placeholder="AIzaSy...">
-        </div>
-        <div class="form-group">
-          <label for="fb-authDomain">authDomain</label>
-          <input type="text" id="fb-authDomain" class="form-control" placeholder="my-app.firebaseapp.com">
-        </div>
-        <div class="form-group">
-          <label for="fb-projectId">projectId</label>
-          <input type="text" id="fb-projectId" class="form-control" placeholder="my-app-id">
-        </div>
-        <div class="form-group">
-          <label for="fb-storageBucket">storageBucket</label>
-          <input type="text" id="fb-storageBucket" class="form-control" placeholder="my-app.appspot.com">
-        </div>
-        <div class="form-actions">
-          <button type="button" class="btn btn-outline" id="reset-fb-config-btn">데모 모드로 리셋</button>
-          <button type="submit" class="btn btn-primary">저장 및 Firebase 적용</button>
-        </div>
-      </form>
-    </div>
-  </dialog>
 
   <script type="module" src="/src/app.js"></script>
 </body>

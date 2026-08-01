@@ -1,17 +1,14 @@
 /**
  * Firebase Configuration & Service Initialization
- * Includes automatic Mock DB fallback so the website is immediately usable!
+ * Firebase is directly connected using the pre-configured project credentials.
  */
 
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import { getFirestore } from 'firebase/firestore';
 import { getAuth } from 'firebase/auth';
 
-// Local storage key for Firebase configuration
-const LOCAL_STORAGE_FB_CONFIG_KEY = 'classroom_fb_config';
-
-// User provided Firebase config
-const defaultConfig = {
+// Permanent Firebase Config
+const firebaseConfig = {
   apiKey: "AIzaSyAOqDc28ormwl1xRsLWJE8U0U_7uDGXwUU",
   authDomain: "pagetest-3bb0f.firebaseapp.com",
   projectId: "pagetest-3bb0f",
@@ -22,45 +19,17 @@ const defaultConfig = {
 };
 
 /**
- * Get active Firebase Config from localStorage or default
+ * Get active Firebase Config (Directly returns hardcoded project config)
  */
 export function getFirebaseConfig() {
-  const saved = localStorage.getItem(LOCAL_STORAGE_FB_CONFIG_KEY);
-  if (saved) {
-    try {
-      const parsed = JSON.parse(saved);
-      if (parsed && parsed.apiKey && parsed.apiKey.trim() !== '') {
-        return parsed;
-      }
-    } catch (e) {
-      console.warn('Failed to parse saved Firebase config', e);
-    }
-  }
-  return defaultConfig;
+  return firebaseConfig;
 }
 
 /**
- * Check if active config has real Firebase keys
+ * Check if active config has real Firebase keys (Always true)
  */
 export function isFirebaseConfigured() {
-  const config = getFirebaseConfig();
-  return Boolean(config.apiKey && config.projectId && config.apiKey.trim() !== "");
-}
-
-/**
- * Save custom Firebase Config to localStorage
- */
-export function saveFirebaseConfig(config) {
-  localStorage.setItem(LOCAL_STORAGE_FB_CONFIG_KEY, JSON.stringify(config));
-  window.location.reload();
-}
-
-/**
- * Reset Firebase Config back to default mode
- */
-export function resetFirebaseConfig() {
-  localStorage.removeItem(LOCAL_STORAGE_FB_CONFIG_KEY);
-  window.location.reload();
+  return true;
 }
 
 // Initialize Firebase App & Services
@@ -68,17 +37,15 @@ let app = null;
 let db = null;
 let auth = null;
 
-const currentConfig = getFirebaseConfig();
-if (currentConfig && currentConfig.apiKey) {
-  try {
-    app = getApps().length === 0 ? initializeApp(currentConfig) : getApp();
-    db = getFirestore(app);
-    auth = getAuth(app);
-    console.log("Firebase successfully initialized with project:", currentConfig.projectId);
-  } catch (err) {
-    console.error("Firebase initialization error:", err);
-  }
+try {
+  app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
+  db = getFirestore(app);
+  auth = getAuth(app);
+  console.log("Firebase successfully connected:", firebaseConfig.projectId);
+} catch (err) {
+  console.error("Firebase initialization error:", err);
 }
 
 export { app, db, auth };
+
 
